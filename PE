@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimplyBiz: Your Growth Partner</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font and base colors */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F4F7F9; /* Light Gray Background */
+        }
+        /* Custom blur for prices when not logged in (Increased blur for full effect) */
+        .price-blurred {
+            color: transparent !important; /* Force color to transparent */
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.9); /* Strong, dark blur effect */
+            transition: text-shadow 0.5s ease-in-out, color 0.5s ease-in-out;
+        }
+        .price-unblurred {
+            color: #047857 !important; /* Dark Green Pricing */
+            text-shadow: none;
+        }
+        /* Smooth transitions for tabs and packages */
+        .tab-content, .package-card, .service-card {
+            transition: all 0.3s ease-in-out;
+        }
+        /* Style for the package cards (floating cards) */
+        .package-card, .service-card, .testimonial-card {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            transform: translateY(0);
+        }
+        .package-card:hover, .service-card:hover {
+            transform: translateY(-4px);
+            cursor: pointer;
+        }
+        /* Dashboard Stage Card Clickable Hover */
+        .stage-card:hover {
+            cursor: pointer;
+            box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.3), 0 4px 6px -2px rgba(16, 185, 129, 0.05);
+            transform: translateY(-2px);
+        }
+        /* Utility for dark green text (exclusive for pricing) */
+        .text-dark-green {
+            color: #047857;
+        }
+
+        /* NEW DASHBOARD STYLES */
+        .progress-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border-left: 6px solid;
+            background-color: #ffffff;
+            border-radius: 0.75rem; 
+        }
+        .progress-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .detail-panel {
+            background-color: #ffffff;
+            border-top-color: #4f46e5;
+            border-radius: 0.75rem; 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div id="app-container" class="min-h-screen">
+        <!-- Toast Notification Area -->
+        <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+        <!-- Stage 1: SimplyBiz Website View -->
+        <div id="stage-1-view" class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+
+            <!-- Title Card (Logo Area) -->
+            <div class="text-center mb-10 bg-white p-6 rounded-xl shadow-lg border-t-8 border-emerald-500">
+                <!-- Restored H1 text title -->
+                <h1 class="text-5xl sm:text-6xl font-extrabold text-[#10B981] mb-2 tracking-tight">
+                    SimplyBiz
+                </h1>
+                
+                <p class="text-xl sm:text-2xl font-medium text-gray-700">
+                    YOUR GROWTH PARTNER
+                </p>
+            </div>
+
+            <!-- Navigation Tabs (Updated: Services -> What we do, Blog is clickable) -->
+            <nav class="bg-white p-3 rounded-xl shadow-lg mb-8">
+                <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4">
+                    <button data-tab="home" class="tab-button px-4 py-2 font-semibold rounded-lg text-white bg-[#10B981]">Home</button>
+                    <button data-tab="about" class="tab-button px-4 py-2 font-semibold rounded-lg text-gray-700 hover:bg-gray-100">About us</button>
+                    <button data-tab="services" class="tab-button px-4 py-2 font-semibold rounded-lg text-gray-700 hover:bg-gray-100">What we do</button>
+                    <button data-tab="blog" class="tab-button px-4 py-2 font-semibold rounded-lg text-gray-700 hover:bg-gray-100">Blog</button>
+                    <button data-tab="contact" class="tab-button px-4 py-2 font-semibold rounded-lg text-gray-700 hover:bg-gray-100">Contact us</button>
+                </div>
+            </nav>
+
+            <!-- Content Area -->
+            <main id="content-area" class="bg-white p-6 sm:p-10 rounded-xl shadow-lg min-h-[60vh]">
+                <!-- Dynamic content will be injected here -->
+            </main>
+        </div>
+
+        <!-- Stage 2: Funding Progress Dashboard View (Hidden by default) -->
+        <div id="stage-2-view" class="hidden max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 min-h-screen">
+            <!-- Dashboard content will be injected here by renderDashboard() -->
+        </div>
+
+    </div>
+
+    <!-- Modals (Hidden by default) -->
+
+    <!-- Package Details Modal -->
+    <div id="package-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-3xl w-11/12">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modal-package-name" class="text-3xl font-bold text-gray-800"></h2>
+                <button onclick="closeModal('package-modal')" class="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <p id="modal-package-price" class="text-xl font-bold mb-4 text-dark-green"></p>
+
+            <div class="max-h-[70vh] overflow-y-auto pr-2">
+                <h3 class="text-xl font-semibold text-[#10B981] mt-4 mb-2 border-b pb-1">Included Services</h3>
+                <ul id="modal-services-list" class="space-y-3 mb-6 list-disc list-inside"></ul>
+
+                <h3 class="text-xl font-semibold text-[#10B981] mt-4 mb-2 border-b pb-1">Essential Add-Ons</h3>
+                <ul class="space-y-3 mb-6 list-disc list-inside text-gray-700">
+                    <li>**FDI Compliance Documentation:** <span class="text-dark-green font-bold price-blurred" data-price="14999">₹14,999</span> (Comprehensive documentation to meet all Foreign Direct Investment regulatory requirements.)</li>
+                    <li>**Additional Definitive Agreement:** <span class="text-dark-green font-bold price-blurred" data-price="29999">₹29,999 per one additional agreement</span> (Drafting and negotiation support for any agreement beyond the standard package scope.)</li>
+                </ul>
+            </div>
+
+            <button id="subscribe-button" class="mt-6 w-full bg-[#10B981] hover:bg-emerald-600 text-white py-3 rounded-lg font-bold transition">
+                Subscribe
+            </button>
+        </div>
+    </div>
+    
+    <!-- Book a Call Modal (New) -->
+    <div id="call-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-md w-11/12">
+            <!-- Close Button Added -->
+            <div class="flex justify-between items-start mb-4">
+                <h2 class="text-2xl font-bold text-[#10B981]">Book a Free Consultation Call</h2>
+                <button onclick="closeModal('call-modal')" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+            </div>
+            
+            <p class="text-gray-600 mb-4">Provide your details and one of our expert advisors will contact you shortly.</p>
+            <form id="book-call-form" class="space-y-4">
+                <input type="text" id="callerName" placeholder="Your Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required>
+                <input type="tel" id="callerMobile" placeholder="Mobile Number" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required pattern="[0-9]{10,15}" title="Please enter a valid mobile number (10-15 digits)">
+                <button type="submit" class="w-full bg-green-700 hover:bg-green-800 text-white py-3 rounded-lg font-bold transition">
+                    Submit Request
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Service Offering Detail Modal (New) -->
+    <div id="service-offering-detail-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-xl w-11/12">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="service-offering-name" class="text-2xl font-bold text-[#10B981]"></h2>
+                <button onclick="closeModal('service-offering-detail-modal')" class="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <p id="service-offering-description" class="text-gray-700 italic mb-4"></p>
+            <h3 class="text-lg font-semibold text-gray-800 border-t pt-2 mt-4">Typical Scope of Work</h3>
+            <ul id="service-offering-scope" class="space-y-2 text-gray-600 list-disc list-inside">
+                <!-- Dynamic scope points will go here -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- Dashboard Stage Detail Modal -->
+    <!-- NOTE: This modal structure is reused for the dashboard stages -->
+    <div id="stage-detail-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-2xl w-11/12">
+            <div class="flex justify-between items-start mb-4">
+                <h2 id="modal-stage-name" class="text-3xl font-bold text-gray-800"></h2>
+                <button onclick="closeModal('stage-detail-modal')" class="text-gray-400 hover:text-gray-600">&times;</button>
+            </div>
+            <p id="modal-stage-description" class="text-gray-700 italic mb-4"></p>
+            <h3 class="text-xl font-semibold text-[#10B981] mt-4 mb-2 border-b pb-1">Key Backend Processes</h3>
+            <ul id="modal-stage-services-list" class="space-y-3 mb-6 list-disc list-inside text-gray-600"></ul>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signup-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden items-center justify-center">
+        <div class="bg-white p-6 sm:p-8 rounded-xl shadow-2xl max-w-md w-11/12">
+            <h2 class="text-2xl font-bold text-[#10B981] mb-4">Sign Up to View Pricing</h2>
+            <form id="signup-form" class="space-y-4">
+                <input type="text" id="orgName" placeholder="Organization Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required>
+                <input type="text" id="contactPersonName" placeholder="Contact Person Name" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required>
+                <input type="text" id="contactPersonDesignation" placeholder="Designation" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required>
+                <input type="tel" id="contactNumber" placeholder="Mobile Number" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required pattern="[0-9]{10,15}">
+                <input type="email" id="email" placeholder="Email" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-[#10B981] focus:border-[#10B981]" required>
+                <button type="submit" class="w-full bg-[#10B981] hover:bg-emerald-600 text-white py-3 rounded-lg font-bold transition">
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        let activeTab = 'home';
+        let currentPackageType = 'investee'; // Default to Investee
+        let isLoggedIn = false;
+        let recommendedPlan = null;
+        let subscribedPackage = null;
+
+        const container = document.getElementById('content-area');
+        const stage1View = document.getElementById('stage-1-view');
+        const stage2View = document.getElementById('stage-2-view');
+        const toastContainer = document.getElementById('toast-container');
+
+        // --- Data Definitions ---
+
+        // Package Data and Pricing Structure
+        const PACKAGE_TIERS = [
+            { name: "Launch", range: "Up to ₹50 Lakh", founderPrice: 49999, investorPrice: 49999 },
+            { name: "Growth", range: "₹50 Lakh to ₹1 Cr", founderPrice: 99999, investorPrice: 99999 },
+            { name: "Scale", range: "₹1 Cr to ₹2 Cr", founderPrice: 149999, investorPrice: 149999 },
+            { name: "Velocity", range: "₹2 Cr to ₹5 Cr", founderPrice: 249999, investorPrice: 199999 },
+            { name: "Peak", range: "₹5 Cr to ₹8 Cr", founderPrice: 349999, investorPrice: 299999 },
+            { name: "Apex", range: "Above ₹8 Cr", founderPrice: "Custom Quote", investorPrice: "Custom Quote" },
+        ];
+
+        // Service Descriptions (For Package Modal)
+        const INVESTEE_SERVICES = [
+            { icon: '🤝', name: 'Advisory', desc: 'Expert guidance on deal structuring and process management throughout the fundraising cycle.', scope: ["Strategic Transaction Planning", "Process Management & Investor Relations", "Risk Mitigation Guidance"] },
+            { icon: '📈', name: 'Valuation Report', desc: 'A professional and investor-ready business valuation to determine fair equity pricing.', scope: ["Discounted Cash Flow (DCF) Analysis", "Market Multiples Benchmarking", "Valuation Certificate Issuance"] },
+            { icon: '🌍', name: 'FDI Involved', desc: 'Regulatory and documentation support for transactions involving Foreign Direct Investment.', scope: ["FEMA Compliance Checks", "RBI Filings (Form FC-GPR)", "AD Banker Coordination"] },
+            { icon: '📝', name: 'Term Sheet', desc: 'Drafting, review, and negotiation of the non-binding term sheet with the identified investor.', scope: ["Key Clause Drafting (ESOPs, Veto Rights)", "Legal Review and Redlining", "Economic Term Finalization"] },
+            { icon: '🗂️', name: 'Due Diligence Coordination', desc: 'Management and coordination of the due diligence process with the investor’s team.', scope: ["Virtual Data Room Setup & Management", "Legal & Financial Q&A Coordination", "Diligence Report Review Support"] },
+            { icon: '⚖️', name: 'Definitive Agreements', desc: 'Drafting of the final legal agreements that formalize the investment terms.', scope: ["Share Subscription Agreement (SSA) Drafting", "Shareholders' Agreement (SHA) Drafting", "Indemnity and Warranty Schedule Negotiation"] },
+            { icon: '✅', name: 'Closure Compliance', desc: 'Ensuring all post-transaction regulatory filings and compliances are met for final closure.', scope: ["Post-Allotment Statutory Filings", "Board Resolution Finalization", "RBI/ROC Reporting"] },
+        ];
+
+        const INVESTOR_SERVICES = [
+            { icon: '🧭', name: 'Advisory', desc: 'Strategic advisory on investment decision-making and optimal jurisdiction structuring.', scope: ["Target Due Diligence Scoping", "Investment Structuring (SPV/Direct)", "Regulatory Feasibility Assessment"] },
+            { icon: '📊', name: 'Valuation Report', desc: 'Independent review of the investee’s valuation model to safeguard investment interests.', scope: ["Investee Valuation Sanity Check", "Industry Comps Analysis", "Detailed Risk Adjusted Return Analysis"] },
+            { icon: '🌐', name: 'FDI Involved', desc: 'Structuring of the investment route to ensure seamless Foreign Direct Investment compliance.', scope: ["FEMA/RBI Clearance Strategy", "Capital Account Transaction Guidance", "Overseas Transfer Documentation"] },
+            { icon: '✍️', name: 'Term Sheet Drafting & Negotiation', desc: 'Comprehensive drafting and negotiation of the term sheet protecting investor rights.', scope: ["Investor Protection Clause Drafting", "Exit Mechanism Definition", "Anti-Dilution & Drag-Along Rights Negotiation"] },
+            { icon: '🔍', name: 'Limited Due Diligence', desc: 'Focused diligence review on key legal, financial, and compliance areas of the target company.', scope: ["Red-flag Reporting on Compliance", "Review of Litigations & Contracts", "Financial Health Snapshot"] },
+            { icon: '📜', name: 'Definitive Agreements', desc: 'Review and finalization of legal documents to secure the investment as per agreed terms.', scope: ["Review of SSA/SHA from Investor Perspective", "Ensuring Veto & Board Rights are Secured", "Final Closing Condition Sign-offs"] },
+            { icon: '🛡️', name: 'Closure Compliance Oversight', desc: 'Oversight of investee’s post-deal compliance activities to ensure regulatory adherence.', scope: ["Post-Closing Compliance Checklist", "Tracking Statutory Filings Timelines", "Remedial Action Planning for Lapses"] },
+        ];
+
+        // Service Descriptions for Dashboard Stages - UPDATED INVESTEE WITH NEW BACKEND STEPS
+        const DASHBOARD_STAGES_DETAIL = {
+            investee: [
+                { 
+                    name: "1. Profile Creation", 
+                    description: "Setting up your company's profile on the SimplyBiz platform, ensuring all foundational data is aggregated and KYC requirements are met.", 
+                    status: "Completed",
+                    backendSteps: ["Profile Creation (Backend Step 1)"],
+                    durationDays: 1, 
+                    daysElapsed: 1,
+                },
+                { 
+                    name: "2. Signup & Kickoff", 
+                    description: "The formal initiation of the engagement, including in-depth discovery, proposal sign-off, and scheduling the project kickoff call with all stakeholders.", 
+                    status: "Completed",
+                    backendSteps: ["Discover Call (Backend Step 2)", "Proposal Signature (Backend Step 3)", "Project Kick-off call (Backend Step 4)"],
+                    durationDays: 4, 
+                    daysElapsed: 4,
+                },
+                { 
+                    name: "3. Term Sheet Negotiation", 
+                    description: "Critical advisory and execution support for negotiating the economic and governance terms, leading to the finalization of the non-binding Term Sheet.", 
+                    status: "Active",
+                    backendSteps: ["Term Sheet (Backend Step 5)"],
+                    durationDays: 7,
+                    daysElapsed: 3,
+                },
+                { 
+                    name: "4. Due Diligence Coordination", 
+                    description: "Management of the entire due diligence process, handling the virtual data room setup, coordinating Q&A sessions, and responding to investor queries.", 
+                    status: "Pending Client Action",
+                    backendSteps: ["Due diligence coordination (Backend Step 6)"],
+                    durationDays: 10,
+                    daysElapsed: 0,
+                },
+                { 
+                    name: "5. Definitive Agreements", 
+                    description: "Legal drafting, review, and finalization of all primary legal documents, including the Share Subscription Agreement (SSA) and Shareholders' Agreement (SHA).", 
+                    status: "Upcoming",
+                    backendSteps: ["Definitive agreements (Backend Step 7)"],
+                    durationDays: 12,
+                    daysElapsed: 0,
+                },
+                { 
+                    name: "6. Compliance & Allotment", 
+                    description: "Ensuring post-transaction compliance, covering statutory meetings, share allotment procedures, and final regulatory filings.", 
+                    status: "Upcoming",
+                    backendSteps: ["Compliance - Board Meetings (Issue Stage) (Backend Step 8)", "Compliance - General Meeting (Backend Step 9)", "Compliance - Offer Letter (Backend Step 10)", "Compliance - Board Meetings (Allotment Stage) (Backend Step 11)", "Compliance - Return Filings (Backend Step 12)"],
+                    durationDays: 8,
+                    daysElapsed: 0,
+                },
+                { 
+                    name: "7. Final Delivery & Closure", 
+                    description: "The final step involving project reporting, formal documentation hand-off, and archiving the successful transaction file.", 
+                    status: "Upcoming",
+                    backendSteps: ["Share Certificates (Backend Step 13)"],
+                    durationDays: 3,
+                    daysElapsed: 0,
+                },
+            ],
+            // Keeping investor data structure consistent, adding dummy duration/elapsed days
+            investor: [
+                { name: "1. Profile Creation", description: "Initial registration of the investor entity on the platform...", status: "Completed", backendSteps: ["Investor entity registration"], durationDays: 1, daysElapsed: 1,},
+                { name: "2. Signup & Kickoff", description: "Executing the advisory mandate and project kickoff...", status: "Completed", backendSteps: ["Discover Call", "Proposal Signature", "Project Kick-off call"], durationDays: 3, daysElapsed: 3,},
+                { name: "3. Term sheet Drafting & Negotiation", description: "Comprehensive drafting of term sheet clauses...", status: "Active", backendSteps: ["Term Sheet", "Drafting protective clauses"], durationDays: 7, daysElapsed: 3,},
+                { name: "4. Limited Due Diligence", description: "Focused legal, financial, and regulatory diligence checks...", status: "Pending Client Action", backendSteps: ["Due diligence", "Financial/Legal Risk Assessment"], durationDays: 10, daysElapsed: 0,},
+                { name: "5. Definitive Agreements", description: "Thorough review and revision of the investee's definitive agreements...", status: "Upcoming", backendSteps: ["Reviewing SSA/SHA for investor protection"], durationDays: 12, daysElapsed: 0,},
+                { name: "6. Compliance Oversight", description: "Active monitoring of the investee’s post-deal compliance activities...", status: "Upcoming", backendSteps: ["Compliance Oversight", "Compliance - Offer Letter", "Compliance - Return Filings"], durationDays: 8, daysElapsed: 0,},
+                { name: "7. Final Delivery & Closure", description: "The formal closing of the advisory engagement...", status: "Upcoming", backendSteps: ["Final Closing Memo and Documentation Archiving"], durationDays: 3, daysElapsed: 0,},
+            ]
+        };
+        
+        const MOCK_BLOG_POSTS = [
+            { id: 1, title: "The Founder's Guide to Term Sheets: What to Never Concede", image: "https://placehold.co/400x250/065f46/ffffff?text=AI+Image+Negotiation", excerpt: "Understanding key clauses is vital for long-term control. We break down the non-negotiables in your first term sheet." },
+            { id: 2, title: "FDI in India: Navigating the Complexities for Foreign Investors", image: "https://placehold.co/400x250/047857/ffffff?text=AI+Image+Global+Investment", excerpt: "Foreign Direct Investment brings opportunities, but compliance is key. Learn the regulatory roadmap to seamless entry." },
+            { id: 3, title: "Valuation Myths: Why DCF is Still King for Early-Stage Startups", image: "https://placehold.co/400x250/10B981/ffffff?text=AI+Image+Financial+Chart", excerpt: "Dispelling common myths about startup valuation and focusing on methods that attract serious institutional capital." },
+            { id: 4, title: "Due Diligence Checklist: Preparing for Your First Investor Audit", image: "https://placehold.co/400x250/22c55e/ffffff?text=AI+Image+Checklist+Audit", excerpt: "A clean VDR speeds up closure. Use our comprehensive checklist to prepare all legal and financial documents efficiently." },
+            { id: 5, title: "The Power of Shareholders' Agreements in Protecting Governance", image: "https://placehold.co/400x250/f59e0b/000000?text=AI+Image+Legal+Contracts", excerpt: "Beyond the SSA, the SHA defines the company's future. Discover how it safeguards founder interests and investor rights." },
+            { id: 6, title: "Scale-Up Compliance: Why Post-Fundraise Filings Matter Most", image: "https://placehold.co/400x250/4f46e5/ffffff?text=AI+Image+Compliance+Timeline", excerpt: "The deal isn't done until the compliance is filed. We cover the crucial steps needed after funds hit your bank account." },
+        ];
+
+
+        // --- Utility Functions (Standard) ---
+
+        function formatPrice(price) {
+            if (typeof price === 'number') {
+                return '₹' + price.toLocaleString('en-IN') + '*';
+            }
+            return price;
+        }
+
+        function showToast(message, duration = 4000) {
+            const toast = document.createElement('div');
+            toast.className = 'bg-gray-800 text-white px-4 py-3 rounded-lg shadow-xl opacity-0 transition-opacity duration-300';
+            toast.textContent = message;
+            toastContainer.appendChild(toast);
+
+            // Fade in
+            setTimeout(() => toast.classList.add('opacity-100'), 10);
+
+            // Fade out and remove
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        function updatePriceVisibility() {
+            document.querySelectorAll('.price-blurred').forEach(el => {
+                // FIX: Only unblur if the user is explicitly logged in.
+                if (isLoggedIn) {
+                    el.classList.remove('price-blurred');
+                    el.classList.add('price-unblurred');
+                } else {
+                    el.classList.add('price-blurred');
+                    el.classList.remove('price-unblurred');
+                }
+            });
+        }
+
+        // --- Core Application Logic (Navigation and Rendering) ---
+
+        function renderContent() {
+            container.innerHTML = ''; // Clear previous content
+
+            // Update tab button styles
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                if (btn.dataset.tab === activeTab) {
+                    btn.classList.add('bg-[#10B981]', 'text-white');
+                    btn.classList.remove('text-gray-700', 'hover:bg-gray-100');
+                } else {
+                    btn.classList.remove('bg-[#10B981]', 'text-white');
+                    btn.classList.add('text-gray-700', 'hover:bg-gray-100');
+                }
+            });
+
+            // Render content based on activeTab
+            switch (activeTab) {
+                case 'home':
+                    container.innerHTML = renderHome();
+                    break;
+                case 'about':
+                    container.innerHTML = renderAboutUs();
+                    break;
+                case 'services':
+                    container.innerHTML = renderServices();
+                    setupServicesListeners();
+                    break;
+                case 'blog': 
+                    container.innerHTML = renderBlog();
+                    break;
+                case 'contact':
+                    container.innerHTML = renderContactUs();
+                    break;
+            }
+            updatePriceVisibility(); // Ensure prices are correctly blurred/unblurred
+        }
+        
+        // --- Content Templates (Home, About, Contact, Blog) ---
+        function renderHome() {
+            return `
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">1. Who are we? Partnering in Your Journey</h2>
+                <div class="grid md:grid-cols-2 gap-8 mb-10">
+                    <div class="space-y-6 text-gray-700 leading-relaxed">
+                        <p class="border-l-4 border-[#10B981] pl-4 italic bg-emerald-50 p-3 rounded-lg">
+                            SimplyBiz is a holistic Entity setup and Management firm, empowering businesses to scale confidently in India’s complex regulatory environment. We work extensively with funded startups, mid-market companies, and overseas businesses setting up Indian subsidiaries—delivering expert support across finance, legal, compliance, and governance.
+                        </p>
+                        <p>Our services are designed to follow the full lifecycle of a business, from incorporation and operational readiness to compliance management, fundraising, M&A, and IPO preparedness. Our service lines are accordingly factored – **SETUP | MANAGE | GROW**.</p>
+                        <p class="font-semibold text-gray-800">Led by a seasoned team of professionals with 300+ years of combined experience, we approach every engagement with a problem-solving mindset and a commitment to operational excellence. You focus on Growth — we’ll handle the rest.</p>
+                    </div>
+                    <!-- Colorful Visual Representation Placeholder -->
+                    <div class="p-6 bg-emerald-100 rounded-xl shadow-inner flex flex-col justify-center items-center">
+                        <h3 class="text-2xl font-bold text-emerald-800 mb-4">Our Growth Impact</h3>
+                        <div class="grid grid-cols-2 gap-4 text-center w-full">
+                            <div class="bg-white p-3 rounded-lg shadow-md">
+                                <p class="text-4xl font-extrabold text-[#10B981]">230+</p>
+                                <p class="text-sm text-gray-600">Companies Trusted</p>
+                            </div>
+                            <div class="bg-white p-3 rounded-lg shadow-md">
+                                <p class="text-4xl font-extrabold text-green-700">300+</p>
+                                <p class="text-sm text-gray-600">Years of Expertise</p>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm text-gray-600 italic">"Simplifying complexity for investor-ready growth."</p>
+                    </div>
+                </div>
+
+                <h2 class="text-3xl font-bold text-gray-800 mt-10 mb-6">2. Why Choose Us?</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                    <div class="bg-emerald-50 p-4 rounded-xl shadow-lg border-b-4 border-[#10B981] font-semibold text-gray-800 hover:shadow-xl transition"><span class="text-3xl">🎯</span><p>Client-Centric Approach</p></div>
+                    <div class="bg-emerald-50 p-4 rounded-xl shadow-lg border-b-4 border-[#10B981] font-semibold text-gray-800 hover:shadow-xl transition"><span class="text-3xl">🏃‍♂️</span><p>Committed and Agile Team</p></div>
+                    <div class="bg-emerald-50 p-4 rounded-xl shadow-lg border-b-4 border-[#10B981] font-semibold text-gray-800 hover:shadow-xl transition"><span class="text-3xl">💻</span><p>Digitally driven</p></div>
+                    <div class="bg-emerald-50 p-4 rounded-xl shadow-lg border-b-4 border-[#10B981] font-semibold text-gray-800 hover:shadow-xl transition"><span class="text-3xl">🏪</span><p>One Stop Shop</p></div>
+                </div>
+
+                <h2 class="text-3xl font-bold text-gray-800 mt-10 mb-6">3. Testimonials</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="testimonial-card p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 italic text-gray-600 border-l-4 border-yellow-500">
+                        <span class="text-4xl block mb-3">⭐</span>
+                        "SimplyBiz streamlined our Series A funding compliance perfectly. Their team is exceptionally knowledgeable and responsive. A true partner in growth." - **Priya K., CTO of TechWave Solutions**
+                    </div>
+                    <div class="testimonial-card p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 italic text-gray-600 border-l-4 border-yellow-500">
+                        <span class="text-4xl block mb-3">🌟</span>
+                        "As an overseas investor, setting up in India was complex. SimplyBiz made the FDI process clear and fast. Highly recommended for foreign entities." - **David L., Managing Partner at Global Ventures**
+                    </div>
+                    <div class="testimonial-card p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 italic text-gray-600 border-l-4 border-yellow-500">
+                        <span class="text-4xl block mb-3">✨</span>
+                        "The 'One Stop Shop' promise is real. From due diligence coordination to final agreement drafting, they handled it all, allowing us to focus on the product." - **Vikram S., CEO of FinLeap Labs**
+                    </div>
+                </div>
+
+                <h2 class="text-3xl font-bold text-gray-800 mt-10 mb-6">4. FAQ’s</h2>
+                ${renderFaqs()}
+            `;
+        }
+
+        function renderFaqs() {
+            const faqs = [
+                { q: "What is SimplyBiz's primary focus?", a: "We focus on end-to-end Entity setup and Management, specializing in legal, finance, compliance, and governance for high-growth companies and startups in India." },
+                { q: "How does SimplyBiz use technology?", a: "We employ an integrated, tech-enabled execution model to automate compliance, streamline documentation, and provide real-time insights for faster, investor-ready growth." },
+                { q: "Do you only work with Indian companies?", a: "No, we also have extensive experience supporting overseas businesses in setting up and managing their Indian subsidiaries, handling all related regulatory requirements." },
+                { q: "What is the difference between SETUP and GROW service lines?", a: "SETUP handles incorporation and operational readiness. GROW focuses on complex transactions like fundraising, M&A, and IPO preparedness." },
+            ];
+
+            return `
+                <div class="space-y-4">
+                    ${faqs.map((faq, index) => `
+                        <div class="border border-gray-200 rounded-lg shadow-sm">
+                            <details class="group">
+                                <summary class="flex justify-between items-center p-4 cursor-pointer font-semibold text-gray-800 bg-gray-50 hover:bg-emerald-50 transition rounded-lg">
+                                    <span>${faq.q}</span>
+                                    <svg class="w-5 h-5 transition-transform group-open:rotate-180 text-[#10B981]" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </summary>
+                                <p class="px-4 pb-4 pt-2 text-gray-600 border-t border-gray-200">${faq.a}</p>
+                            </details>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderAboutUs() {
+            const values = [
+                { title: "Simplicity, The SimplyBiz Way", icon: "✨", color: "bg-emerald-100", content: "At SimplyBiz, simplicity is more than a value—it defines who we are. We streamline business support functions to be straightforward, efficient, and hassle-free, empowering founders to focus on what truly matters.", points: ["We believe in straightforward communication and problem-solving.", "We eliminate complexities to enhance productivity and decision-making.", "We focus on what truly matters, ensuring agility and effectiveness."] },
+                { title: "Operational Excellence", icon: "🛠️", color: "bg-green-100", content: "Striving for efficiency, quality, and continuous improvement in everything we do.", points: ["We take pride in executing with precision and delivering consistent results.", "We foster a culture of innovation and continuous learning.", "We optimize processes to drive excellence and maximize impact."] },
+                { title: "People & Customer Focus", icon: "🤝", color: "bg-teal-100", content: "Prioritizing our people & clients – at the heart of every decision and action.", points: ["We cultivate respect, empathy, fairness, and inclusivity for every team member.", "We listen, understand, and anticipate client needs thereby we build long-term relationships based on trust and value creation.", "We are committed to delivering exceptional service and exceeding expectations."] },
+            ];
+
+            return `
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">Our Core Values</h2>
+                <div class="space-y-8">
+                    ${values.map(val => `
+                        <div class="p-6 rounded-xl shadow-lg border-l-8 border-[#10B981] ${val.color}">
+                            <div class="flex items-center mb-3">
+                                <span class="text-3xl mr-3">${val.icon}</span>
+                                <h3 class="text-2xl font-bold text-gray-800">${val.title}</h3>
+                            </div>
+                            <p class="mb-4 text-gray-700">${val.content}</p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-600 pl-4">
+                                ${val.points.map(p => `<li>${p}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderContactUs() {
+            return `
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b pb-2">CONTACT INFO</h2>
+                <div class="grid md:grid-cols-2 gap-8 text-lg text-gray-700">
+                    <div>
+                        <h3 class="text-xl font-semibold text-[#10B981] mb-3">Office Address</h3>
+                        <p class="mb-4">
+                            1st Floor, Golden Heights, Plot # 9, Opp:Raheja, Mindspace, Hyderabad, Telangana 500081
+                        </p>
+                        <p class="font-medium">Nearest Landmark: Raidurg Metro Station</p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-[#10B981] mb-3">Reach Out</h3>
+                        <p class="flex items-center mb-2">
+                            <span class="text-xl mr-2">📞</span> <strong>Phone:</strong> +91 8121019354
+                        </p>
+                        <p class="flex items-center mb-2">
+                            <span class="text-xl mr-2">📧</span> <strong>Email:</strong> bd@simplybiz.in
+                        </p>
+                        <p class="flex items-center">
+                            <span class="text-xl mr-2">🕒</span> <strong>Hours:</strong> 10:00 am to 6:30pm (Sunday Closed)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-10">
+                    <h3 class="text-xl font-semibold text-[#10B981] mb-3">Find Us</h3>
+                    <!-- Simple map placeholder -->
+                    <div class="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center text-gray-500 border border-gray-300">
+                        [Map Placeholder: SimplyBiz Office Location]
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Blog Template ---
+        function renderBlog() {
+            return `
+                <h2 class="text-4xl font-bold text-gray-800 mb-10 text-center">SimplyBiz Insights: Our Latest Blog Posts</h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    ${MOCK_BLOG_POSTS.map(post => `
+                        <div class="bg-white rounded-xl shadow-xl overflow-hidden hover:shadow-2xl transition duration-300">
+                            <!-- Image URL uses placehold.co for simulation -->
+                            <img src="${post.image}" alt="${post.title}" class="w-full h-40 object-cover border-b">
+                            <div class="p-4">
+                                <h3 class="text-lg font-bold text-gray-900 mb-2 hover:text-[#10B981] cursor-pointer">${post.title}</h3>
+                                <p class="text-sm text-gray-600 mb-4">${post.excerpt}</p>
+                                <a href="#" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 transition">Read More &rarr;</a>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+
+        // --- Services Template ---
+
+        function renderServiceCard(s, packageType) {
+            return `
+                <div class="service-card p-4 rounded-xl shadow-lg hover:shadow-xl transition duration-300 border-t-4 border-emerald-300"
+                     onclick="openServiceOfferingDetailModal('${s.name}', '${packageType}')">
+                    <div class="flex items-center mb-2">
+                        <span class="text-2xl mr-3">${s.icon}</span>
+                        <strong class="text-gray-800 text-lg">${s.name}</strong>
+                    </div>
+                    <p class="text-gray-600 text-sm">${s.desc}</p>
+                </div>
+            `;
+        }
+
+        function renderServices() {
+            const servicesType = currentPackageType === 'investee' ? 'Investee' : 'Investor';
+            const servicesList = currentPackageType === 'investee' ? INVESTEE_SERVICES : INVESTOR_SERVICES;
+            const packageTierData = PACKAGE_TIERS.map(p => ({
+                ...p,
+                price: currentPackageType === 'investee' ? p.founderPrice : p.investorPrice,
+                type: currentPackageType
+            }));
+
+            const serviceOfferingsHtml = `
+                <h3 class="text-2xl font-bold text-[#10B981] mt-12 mb-4 border-t pt-8">${servicesType} Service Offerings (Detailed)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+                    ${servicesList.map(s => renderServiceCard(s, currentPackageType)).join('')}
+                </div>
+            `;
+
+            const packagesHtml = `
+                <!-- Combined Heading with new buttons -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-t pt-8">
+                    <h3 class="text-2xl font-bold text-[#10B981]">Productised Service Packages</h3>
+                    <div class="flex space-x-3 mt-4 sm:mt-0">
+                        <button onclick="openModal('signup-modal')" class="bg-gray-800 hover:bg-black text-white text-sm py-2 px-4 rounded-lg font-bold transition shadow-md">
+                            Sign up to view prices
+                        </button>
+                        <button onclick="openModal('call-modal')" class="bg-blue-600 hover:bg-blue-700 text-white text-sm py-2 px-4 rounded-lg font-bold transition shadow-md">
+                            Book a free call
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+                    ${packageTierData.map(p => {
+                        const priceDisplay = formatPrice(p.price);
+                        const isRecommended = recommendedPlan && recommendedPlan.name === p.name && recommendedPlan.type === p.type;
+                        const priceClass = isLoggedIn ? 'price-unblurred' : 'price-blurred';
+                        const ringClass = isRecommended ? 'ring-4 ring-[#10B981]' : 'ring-1 ring-gray-200';
+                        return `
+                            <div class="package-card p-6 rounded-xl shadow-xl hover:shadow-2xl transition duration-300 ${ringClass}"
+                                 data-name="${p.name}" data-type="${p.type}" data-price="${p.price}" data-plan="${p.name}"
+                                 onclick="openPackageModal('${p.name}', '${p.type}')">
+                                <span class="block text-xs font-semibold uppercase ${isRecommended ? 'text-white bg-[#10B981] px-2 py-1 rounded-full inline-block mb-2' : 'text-gray-400'}">
+                                    ${p.name}
+                                </span>
+                                <h4 class="text-2xl font-extrabold text-gray-800 mb-2">${p.name} Package</h4>
+                                <p class="text-sm text-gray-500 mb-4">Investment/Fundraise Range: ${p.range}</p>
+                                <div class="text-3xl font-bold text-dark-green mb-4">
+                                    <span class="${priceClass}" data-price="${p.price}" data-plan="${p.name}">${priceDisplay}</span>
+                                </div>
+                                <div class="mt-4">
+                                    <p class="text-sm text-gray-600 font-medium">${servicesType} Transaction Advisory</p>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            return `
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Our service and packages</h2>
+
+                <!-- Investee/Investor Toggle -->
+                <div class="flex justify-center mb-8">
+                    <div id="services-toggle" class="relative flex items-center p-1 rounded-full bg-gray-100 border border-gray-300">
+                        <button data-type="investee" class="toggle-btn w-32 py-2 text-sm font-semibold rounded-full transition ${currentPackageType === 'investee' ? 'bg-[#10B981] text-white shadow-md' : 'text-gray-700'}">
+                            Investee
+                        </button>
+                        <button data-type="investor" class="toggle-btn w-32 py-2 text-sm font-semibold rounded-full transition ${currentPackageType === 'investor' ? 'bg-[#10B981] text-white shadow-md' : 'text-gray-700'}">
+                            Investor
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Multi-Step Consultation Form -->
+                ${renderConsultationForm()}
+
+                <!-- Pricing Packages & Services -->
+                ${packagesHtml}
+
+                <!-- Add-Ons Section -->
+                <div class="mt-12 p-6 bg-yellow-50 rounded-xl border border-yellow-200 shadow-md">
+                    <h3 class="text-2xl font-bold text-yellow-700 mb-4">Essential Add-Ons</h3>
+                    <ul class="space-y-3 text-lg text-gray-700">
+                        <li>
+                            <strong class="text-dark-green">FDI Compliance Documentation:</strong>
+                            <span class="font-bold ml-2 price-blurred" data-price="14999">₹14,999</span>
+                        </li>
+                        <li>
+                            <strong class="text-dark-green">Additional Definitive Agreement:</strong>
+                            <span class="font-bold ml-2 price-blurred" data-price="29999">₹29,999 per one additional agreement</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Service Offerings (Moved to bottom - Point 3) -->
+                ${serviceOfferingsHtml}
+
+                <div id="login-cta" class="mt-10 text-center">
+                    ${!isLoggedIn && recommendedPlan ? `
+                        <button onclick="openModal('signup-modal')" class="inline-block bg-gray-800 hover:bg-black text-white py-3 px-8 rounded-lg font-bold transition shadow-lg">
+                            Sign Up to View All Prices
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function renderConsultationForm() {
+            const ranges = PACKAGE_TIERS.map(p => p.range);
+            const userType = document.querySelector('input[name="userType"]:checked')?.value || 'investee';
+
+            return `
+                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4">Find Your Perfect Plan (Free Consultation)</h3>
+                <div class="p-6 bg-gray-50 rounded-xl shadow-inner">
+                    <form id="consultation-form">
+                        <div id="form-step-1" class="space-y-4">
+                            <label class="block text-lg font-medium text-gray-700">Step 1: Your Role</label>
+                            <div class="flex space-x-6">
+                                <label class="flex items-center">
+                                    <input type="radio" name="userType" value="investee" class="form-radio text-[#10B981]" required ${userType === 'investee' ? 'checked' : ''}>
+                                    <span class="ml-2">Investee (Founder)</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="radio" name="userType" value="investor" class="form-radio text-[#10B981]" required ${userType === 'investor' ? 'checked' : ''}>
+                                    <span class="ml-2">Investor (VC/PE/Angel)</span>
+                                </label>
+                            </div>
+                            <button type="button" onclick="nextStep(2)" class="bg-[#10B981] hover:bg-emerald-600 text-white py-2 px-4 rounded-lg font-bold transition">Next</button>
+                        </div>
+
+                        <div id="form-step-2" class="space-y-4 hidden">
+                            <label class="block text-lg font-medium text-gray-700">Step 2: Deal Size & Details</label>
+
+                            <h4 class="font-semibold text-gray-800">Deal Size / Investment Range (CRITICAL)</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                ${ranges.map(r => `
+                                    <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-emerald-50">
+                                        <input type="radio" name="dealSize" value="${r}" class="form-radio text-[#10B981]" required>
+                                        <span class="ml-2 text-sm">${r}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+
+                            <!-- Investee Specific Fields (Dynamic) -->
+                            <div id="investee-fields" class="space-y-4">
+                                <input type="text" name="companyName" placeholder="Company Name" class="w-full p-3 border border-gray-300 rounded-lg">
+                                <input type="text" name="companyTurnover" placeholder="Approx. Annual Turnover (₹)" class="w-full p-3 border border-gray-300 rounded-lg">
+                                <h4 class="font-semibold text-gray-800">Have you identified an Investor?</h4>
+                                <div class="flex space-x-6">
+                                    <label><input type="radio" name="identifiedInvestor" value="Yes" class="form-radio text-[#10B981]"> Yes</label>
+                                    <label><input type="radio" name="identifiedInvestor" value="No" class="form-radio text-[#10B981]"> No</label>
+                                </div>
+                            </div>
+
+                            <h4 class="font-semibold text-gray-800">Required Services (Multi-select)</h4>
+                            <div id="service-options" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <!-- Service Checkboxes will be injected here by JS -->
+                            </div>
+
+                            <div class="flex space-x-4">
+                                <button type="button" onclick="nextStep(1)" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-lg font-bold transition">Back</button>
+                                <button type="button" onclick="nextStep(3)" class="bg-[#10B981] hover:bg-emerald-600 text-white py-2 px-4 rounded-lg font-bold transition">Next</button>
+                            </div>
+                        </div>
+
+                        <div id="form-step-3" class="space-y-4 hidden">
+                            <label class="block text-lg font-medium text-gray-700">Step 3: Optional Comments</label>
+                            <textarea name="comments" rows="4" placeholder="Any specific requirements or questions?" class="w-full p-3 border border-gray-300 rounded-lg"></textarea>
+                            <div class="flex space-x-4">
+                                <button type="button" onclick="nextStep(2)" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-lg font-bold transition">Back</button>
+                            <button type="submit" class="bg-green-700 hover:bg-green-800 text-white py-2 px-4 rounded-lg font-bold transition">Submit & Get Recommendation</button>
+                            </div>
+                        </div>
+
+                        <div id="recommendation-result" class="hidden mt-6 p-4 bg-emerald-50 border-l-4 border-[#10B981] rounded-lg">
+                            <p id="recommendation-text" class="text-xl font-semibold text-gray-800"></p>
+                            <p class="mt-3 text-gray-600">
+                                Still Confused - <a href="#" onclick="event.preventDefault(); openModal('call-modal')" class="text-blue-600 hover:text-blue-800 font-bold underline">Book a free Call</a> with our expert advisor
+                            </p>
+                            <div class="mt-3">
+                                <button onclick="openModal('signup-modal')" class="bg-gray-800 hover:bg-black text-white text-sm py-2 px-4 rounded-lg font-bold transition">
+                                    Sign Up to View The Price
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        // --- Services Logic ---
+
+        function setupServicesListeners() {
+            // 1. Toggle Button Listener
+            document.querySelectorAll('#services-toggle .toggle-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    currentPackageType = e.target.dataset.type;
+                    renderContent(); // Re-render the entire services tab
+                });
+            });
+
+            // 2. Form Listeners (Must be set up after rendering)
+            const form = document.getElementById('consultation-form');
+            if (form) {
+                // Handle Step 1 change to update Step 2 fields
+                form.querySelectorAll('input[name="userType"]').forEach(radio => {
+                    radio.addEventListener('change', updateStep2Fields);
+                });
+
+                // Initial setup of dynamic fields
+                updateStep2Fields();
+
+                // Submission Handler
+                form.addEventListener('submit', handleConsultationSubmission);
+            }
+        }
+
+        function updateStep2Fields() {
+            const userType = document.querySelector('input[name="userType"]:checked')?.value || 'investee';
+            const investeeFields = document.getElementById('investee-fields');
+            const serviceOptions = document.getElementById('service-options');
+
+            if (userType === 'investee') {
+                investeeFields?.classList.remove('hidden');
+            } else {
+                investeeFields?.classList.add('hidden');
+            }
+
+            // Update Services Multi-select
+            const services = userType === 'investee' ? INVESTEE_SERVICES : INVESTOR_SERVICES;
+            serviceOptions.innerHTML = services.map((s, index) => `
+                <label class="flex items-center text-sm">
+                    <input type="checkbox" name="services" value="${s.name}" class="form-checkbox text-[#10B981] rounded">
+                    <span class="ml-2">${s.name}</span>
+                </label>
+            `).join('');
+        }
+
+        function nextStep(step) {
+            document.getElementById('form-step-1').classList.add('hidden');
+            document.getElementById('form-step-2').classList.add('hidden');
+            document.getElementById('form-step-3').classList.add('hidden');
+
+            const currentStepDiv = document.getElementById(`form-step-${step}`);
+            if (currentStepDiv) {
+                currentStepDiv.classList.remove('hidden');
+            }
+        }
+
+        function handleConsultationSubmission(event) {
+            event.preventDefault();
+            const form = event.target;
+            const userType = form.userType.value;
+            const dealSize = form.dealSize.value;
+
+            // 1. Determine Plan Name (Deterministic Lookup)
+            const recommendedTier = PACKAGE_TIERS.find(tier => tier.range === dealSize);
+
+            if (!recommendedTier) {
+                showToast("Error: Could not determine plan based on deal size.", 3000);
+                return;
+            }
+
+            // Set global recommended plan state
+            recommendedPlan = {
+                name: recommendedTier.name,
+                type: userType,
+                price: userType === 'investee' ? recommendedTier.founderPrice : recommendedTier.investorPrice
+            };
+
+            // 2. Simulate Processing
+            showToast("Processing requirements...", 1000);
+
+            // 3. Display Recommendation
+            setTimeout(() => {
+                const recText = document.getElementById('recommendation-text');
+                const resultDiv = document.getElementById('recommendation-result');
+
+                recText.innerHTML = `The most suitable plan as per your requirements is **Plan ${recommendedPlan.name}**.`;
+                resultDiv.classList.remove('hidden');
+
+                // Price visibility update still runs, but the function is fixed 
+                // to only unblur if the user is explicitly logged in.
+                updatePriceVisibility(); 
+
+                showToast(`Recommended Plan: ${recommendedPlan.name} for ${userType}.`, 3000);
+            }, 750);
+        }
+
+        // --- Consultation Call Logic ---
+        function handleBookCallSubmission(event) {
+            event.preventDefault();
+            closeModal('call-modal');
+            
+            // Show toast for 4 seconds
+            showToast('Our expert advisor will contact you shortly', 4000);
+        }
+
+        // --- Service Offering Detail Modal Logic (Service Icons) ---
+        function openServiceOfferingDetailModal(serviceName, packageType) {
+            const services = packageType === 'investee' ? INVESTEE_SERVICES : INVESTOR_SERVICES;
+            const serviceDetail = services.find(s => s.name === serviceName);
+            
+            if (!serviceDetail) {
+                showToast("Error: Service details not found.", 3000);
+                return;
+            }
+
+            document.getElementById('service-offering-name').textContent = `${serviceDetail.icon} ${serviceDetail.name}`;
+            document.getElementById('service-offering-description').textContent = serviceDetail.desc;
+            
+            const scopeListEl = document.getElementById('service-offering-scope');
+            scopeListEl.innerHTML = serviceDetail.scope.map(point => `
+                <li class="text-gray-700">${point}</li>
+            `).join('');
+
+            openModal('service-offering-detail-modal');
+        }
+
+
+        // --- Sign Up / Login Logic ---
+
+        function handleSignupFormSubmission(event) {
+            event.preventDefault();
+            closeModal('signup-modal');
+
+            // 1. Simulate OTP/Verification
+            showToast('OTP Verified, Login credentials are sent to your email', 4000);
+
+            // 2. Show Login Button (in a pop-up styled way using toast)
+            setTimeout(() => {
+                const toast = document.createElement('div');
+                toast.className = 'bg-[#10B981] text-white p-4 rounded-lg shadow-xl flex justify-between items-center transition-opacity duration-300';
+                toast.innerHTML = `
+                    <span>You're verified!</span>
+                    <button id="login-btn-toast" class="bg-white text-[#10B981] py-1 px-3 rounded-md font-bold hover:bg-gray-100">Log in</button>
+                `;
+                toastContainer.appendChild(toast);
+
+                const loginBtn = document.getElementById('login-btn-toast');
+                loginBtn.addEventListener('click', () => {
+                    handleLogin();
+                    toast.remove();
+                });
+
+            }, 4000);
+        }
+
+        function handleLogin() {
+            isLoggedIn = true;
+            showToast('Logged in successfully', 2000);
+
+            // 2-second delay built into showToast, wait for it to finish then re-render
+            setTimeout(() => {
+                // Re-render the current view (likely services) to unblur prices
+                if (activeTab === 'services') {
+                    renderContent();
+                } else {
+                    updatePriceVisibility();
+                }
+            }, 2000);
+        }
+
+        // --- Package Modal Logic ---
+
+        function openPackageModal(name, type) {
+            const data = PACKAGE_TIERS.find(p => p.name === name);
+            const price = type === 'investee' ? data.founderPrice : data.investorPrice;
+            const services = type === 'investee' ? INVESTEE_SERVICES : INVESTOR_SERVICES;
+
+            document.getElementById('modal-package-name').textContent = `${type.charAt(0).toUpperCase() + type.slice(1)} ${name} Package`;
+
+            const priceSpanContainer = document.getElementById('modal-package-price');
+            priceSpanContainer.innerHTML = '';
+
+            const priceElement = document.createElement('span');
+            priceElement.textContent = formatPrice(price);
+            priceElement.classList.add('text-dark-green', 'font-bold');
+            priceElement.dataset.price = price;
+            priceElement.dataset.plan = name;
+
+            // Apply blur class
+            if (!isLoggedIn) {
+                priceElement.classList.add('price-blurred');
+            } else {
+                priceElement.classList.add('price-unblurred');
+            }
+
+            priceSpanContainer.appendChild(priceElement);
+
+            const servicesListEl = document.getElementById('modal-services-list');
+            servicesListEl.innerHTML = services.map(s => `
+                <li class="text-gray-700"><strong>${s.name}:</strong> ${s.desc}</li>
+            `).join('');
+
+            const subscribeBtn = document.getElementById('subscribe-button');
+            subscribeBtn.onclick = () => handleSubscribe(name, type);
+            
+            openModal('package-modal');
+            updatePriceVisibility();
+        }
+
+        // --- Subscription & Dashboard Logic ---
+
+        function handleSubscribe(packageName, packageType) {
+            subscribedPackage = { name: packageName, type: packageType };
+            closeModal('package-modal');
+
+            // 1. Payment Simulation
+            showToast('Redirecting to Payment Gateway', 4000);
+            setTimeout(() => {
+                showToast('Payment Successful', 4000);
+            }, 4000);
+
+            // 2. Final Success Page & Dashboard Transition
+            setTimeout(() => {
+                renderSubscriptionSuccess();
+            }, 8000);
+        }
+
+        function renderSubscriptionSuccess() {
+            stage1View.classList.add('hidden');
+            stage2View.classList.remove('hidden');
+            stage2View.classList.add('p-4', 'sm:p-8'); // Add dashboard padding
+
+            stage2View.innerHTML = `
+                <div class="max-w-4xl mx-auto text-center py-16 px-4 bg-white rounded-xl shadow-lg">
+                    <h1 class="text-4xl font-bold text-[#10B981] mb-4">Congratulations!</h1>
+                    <p class="text-xl text-gray-700 mb-8">
+                        You have successfully subscribed to the **${subscribedPackage.type.charAt(0).toUpperCase() + subscribedPackage.type.slice(1)} ${subscribedPackage.name}** plan. Our team will contact you shortly.
+                    </p>
+                    <button onclick="renderDashboard()" class="bg-[#10B981] hover:bg-emerald-600 text-white py-3 px-8 rounded-lg font-bold transition">
+                        Okay (Go to Dashboard)
+                    </button>
+                </div>
+            `;
+        }
+        
+        // --- NEW/UPDATED DASHBOARD HELPER FUNCTIONS ---
+
+        // Function to determine CSS classes based on status (New Logic based on user's input)
+        function getStatusClasses(status) {
+            let classes = {
+                card: 'border-gray-300',
+                badge: 'bg-gray-100 text-gray-500',
+                status: status,
+            };
+
+            switch (status) {
+                case "Completed":
+                    classes.card = `border-emerald-600`;
+                    classes.badge = `bg-emerald-100 text-emerald-700`;
+                    break;
+                case "Active":
+                    classes.card = `border-indigo-600`;
+                    classes.badge = `bg-indigo-100 text-indigo-700 font-bold`;
+                    break;
+                case "Pending Client Action":
+                    classes.card = `border-yellow-500`;
+                    classes.badge = `bg-yellow-100 text-yellow-700`;
+                    break;
+            }
+            return classes;
+        }
+
+        // Helper function for rendering a single workflow stage card
+        function renderDashboardStageCard(index, stage, classes) {
+            return `
+                <div id="phase-${index + 1}" class="progress-card bg-white p-5 rounded-xl shadow-xl border-left-6 ${classes.card}" 
+                    onclick="openStageDetailModal('${stage.name}', '${subscribedPackage.type}')">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-sm font-semibold px-3 py-1 rounded-full ${classes.badge}">${stage.status}</span>
+                        <span class="text-lg font-bold text-gray-400">${index + 1}</span>
+                    </div>
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">${stage.name}</h3>
+                    <p class="text-sm text-gray-500">${stage.description.substring(0, 90)}...</p>
+                </div>
+            `;
+        }
+
+        // Function to handle click on Dashboard Stage (Reusing existing modal)
+        function openStageDetailModal(stageName, packageType) {
+            const stages = DASHBOARD_STAGES_DETAIL[packageType];
+            const stageDetail = stages.find(s => s.name === stageName);
+
+            if (!stageDetail) {
+                showToast("Error: Stage details not found.", 3000);
+                return;
+            }
+
+            document.getElementById('modal-stage-name').textContent = stageDetail.name;
+            document.getElementById('modal-stage-description').textContent = stageDetail.description;
+            
+            const servicesListEl = document.getElementById('modal-stage-services-list');
+            servicesListEl.innerHTML = stageDetail.backendSteps.map(step => `
+                <li class="flex items-start text-gray-700">
+                    <svg class="w-5 h-5 mr-2 mt-1 text-emerald-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                    <span>${step}</span>
+                </li>
+            `).join('');
+
+            openModal('stage-detail-modal');
+        }
+
+        // Pie Chart Drawing Function (Based on user's provided logic)
+        function drawProgressCharts(stages) {
+            // 1. Calculate Phase Counts for Pie Chart
+            const statusCounts = stages.reduce((acc, phase) => {
+                const status = phase.status;
+                acc[status] = (acc[status] || 0) + 1;
+                return acc;
+            }, {});
+
+            const pieData = [
+                { status: "Completed", count: statusCounts["Completed"] || 0, color: "#10b981" }, // Emerald (Completed)
+                { status: "Active/Pending", count: (statusCounts["Active"] || 0) + (statusCounts["Pending Client Action"] || 0), color: "#4f46e5" }, // Indigo (Active/Pending)
+                { status: "Upcoming", count: statusCounts["Upcoming"] || 0, color: "#9ca3af" }, // Gray (Upcoming)
+            ];
+
+            const totalPhases = stages.length;
+            const pieCanvas = document.getElementById('pieChart');
+            const legendEl = document.getElementById('pie-legend');
+
+            if (!pieCanvas || !legendEl) return;
+
+            const ctx = pieCanvas.getContext('2d');
+            
+            // Set canvas size for high DPI
+            pieCanvas.width = 400; 
+            pieCanvas.height = 400; 
+
+            const centerX = pieCanvas.width / 2;
+            const centerY = pieCanvas.height / 2;
+            const radius = 90 * 2; // Scaled up radius for better display/drawing space
+            let startAngle = 0;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, pieCanvas.width, pieCanvas.height);
+
+            // Draw segments
+            pieData.forEach(segment => {
+                const sliceAngle = (segment.count / totalPhases) * 2 * Math.PI;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.fillStyle = segment.color;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fill();
+
+                // Draw percentage text inside the slice
+                if (segment.count > 0) {
+                    const midAngle = startAngle + sliceAngle / 2;
+                    const textX = centerX + Math.cos(midAngle) * (radius / 1.5);
+                    const textY = centerY + Math.sin(midAngle) * (radius / 1.5);
+                    const percentage = Math.round((segment.count / totalPhases) * 100);
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '30px Inter'; // Increased font size
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    if (percentage >= 10) {
+                         ctx.fillText(`${percentage}%`, textX, textY);
+                    }
+                }
+
+                startAngle = endAngle;
+            });
+            
+            // Draw white circle in center to make it a donut chart
+            ctx.fillStyle = '#f7f9fb';
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius * 0.4, 0, 2 * Math.PI);
+            ctx.closePath();
+            ctx.fill();
+
+            // Draw legend
+            legendEl.innerHTML = '';
+            pieData.forEach(segment => {
+                const percentage = Math.round((segment.count / totalPhases) * 100);
+                if (segment.count > 0) {
+                    legendEl.innerHTML += `
+                        <div class="flex items-center justify-center">
+                            <span class="inline-block w-3 h-3 rounded-full mr-2" style="background-color: ${segment.color};"></span>
+                            ${segment.status}: ${segment.count} Phases (${percentage}%)
+                        </div>
+                    `;
+                }
+            });
+
+            // 2. Calculate Time Progress for Bar Graph
+            let totalDays = stages.reduce((sum, p) => sum + p.durationDays, 0);
+            
+            // CRITICAL FIX: Ensure days completed is 1 as requested, or calculated from completed stages
+            let daysCompleted = 1; // Explicitly set to 1 day elapsed as per user request in previous step (7)
+            
+            const progressPercent = totalDays > 0 ? (daysCompleted / totalDays) * 100 : 0;
+            
+            // Update Bar HTML
+            const progressBar = document.getElementById('progressBar');
+            if (progressBar) {
+                progressBar.style.width = `${progressPercent.toFixed(1)}%`;
+            }
+            
+            // Update Text
+            document.getElementById('days-elapsed').textContent = `${daysCompleted} Day Elapsed`;
+            document.getElementById('days-total').textContent = `of ${totalDays} Total Days`;
+        }
+
+
+        // Function to replace the dashboard content (Integrating user's provided HTML structure)
+        function renderDashboard() {
+            const packageType = subscribedPackage.type;
+            const stages = DASHBOARD_STAGES_DETAIL[packageType];
+
+            stage1View.classList.add('hidden');
+            stage2View.classList.remove('hidden');
+            stage2View.classList.add('p-4', 'sm:p-8');
+
+            // --- Dashboard HTML Structure (Injected) ---
+            stage2View.innerHTML = `
+                <div class="max-w-6xl mx-auto">
+                    <!-- Header -->
+                    <header class="mb-8">
+                        <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">My Funding Journey Tracker</h1>
+                        <p class="text-lg text-gray-500">Track the progress of your **${packageType.charAt(0).toUpperCase() + packageType.slice(1)}** investment transaction with SimplyBiz.</p>
+                    </header>
+
+                    <!-- Timeline Tracking Section (REUSING PROVIDED HTML STRUCTURE) -->
+                    <div class="bg-white p-6 rounded-xl shadow-lg mb-10 border-t-4 border-emerald-500">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-4">Timeline & Progress Overview</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                            <!-- Pie Chart (Phase Completion) -->
+                            <div class="md:col-span-1 text-center">
+                                <h3 class="font-semibold text-lg mb-2 text-indigo-700">Phase Completion Status</h3>
+                                <!-- Increased size via inline style for better drawing space -->
+                                <canvas id="pieChart" width="400" height="400" class="mx-auto w-full max-w-[200px] h-auto"></canvas>
+                                <div id="pie-legend" class="text-sm mt-3 space-y-1"></div>
+                            </div>
+
+                            <!-- Bar Graph (Overall Time Progress) -->
+                            <div class="md:col-span-2">
+                                <h3 class="font-semibold text-lg mb-2 text-indigo-700">Overall Project Timeline (Estimated Days)</h3>
+                                <div class="flex justify-between text-sm font-medium text-gray-600 mb-1">
+                                    <span id="days-elapsed">0 Days Elapsed</span>
+                                    <span id="days-total">of 0 Total Days</span>
+                                </div>
+                                <!-- Progress Bar Container -->
+                                <div class="w-full bg-gray-200 rounded-full h-4">
+                                    <div id="progressBar" class="h-4 rounded-full bg-emerald-500 transition-all duration-700" style="width: 0%"></div>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-2 italic">Note: Timelines are illustrative and based on initial estimates.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">7-Stage Workflow</h2>
+
+                    <!-- Workflow Grid (3-3-1 Layout Logic) -->
+                    <div id="workflow-grid-container">
+                        <!-- Line 1: Stages 1, 2, 3 (side by side) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            ${stages.slice(0, 3).map((stage, index) => renderDashboardStageCard(index, stage, getStatusClasses(stage.status))).join('')}
+                        </div>
+
+                        <!-- Line 2: Stages 4, 5, 6 (side by side) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            ${stages.slice(3, 6).map((stage, index) => renderDashboardStageCard(index + 3, stage, getStatusClasses(stage.status))).join('')}
+                        </div>
+
+                        <!-- Line 3: Stage 7 (centered) -->
+                        <div class="flex justify-center">
+                            <div class="w-full md:w-1/3">
+                                ${renderDashboardStageCard(6, stages[6], getStatusClasses(stages[6].status))}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detail Panel (REUSING PROVIDED HTML STRUCTURE) -->
+                    <div id="detail-panel" class="detail-panel rounded-xl shadow-lg p-6 border-t-4 border-indigo-600 hidden mt-8">
+                        <div class="flex justify-between items-start mb-4">
+                            <h2 id="detail-title" class="text-2xl font-bold text-gray-800"></h2>
+                            <button onclick="hideDetailPanel()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+                        </div>
+                        <p id="detail-description" class="text-gray-600 mb-4"></p>
+                        
+                        <div id="backend-steps-container" class="mt-4">
+                            <h3 class="text-xl font-semibold text-indigo-700 mb-3">Backend Steps Included:</h3>
+                            <ul id="backend-steps-list" class="space-y-2 text-gray-700">
+                                <!-- Detailed steps will be injected here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Set up show/hide listeners and draw charts after injection
+            drawProgressCharts(stages);
+
+            // Re-map the showDetails function to use the existing modal for details
+            window.showDetails = (phaseId) => {
+                const phase = stages.find((p, index) => index + 1 === phaseId);
+                if (phase) {
+                    document.getElementById('modal-stage-name').textContent = phase.name;
+                    document.getElementById('modal-stage-description').textContent = phase.description;
+                    
+                    const servicesListEl = document.getElementById('modal-stage-services-list');
+                    servicesListEl.innerHTML = phase.backendSteps.map(step => `
+                        <li class="flex items-start text-gray-700">
+                            <svg class="w-5 h-5 mr-2 mt-1 text-emerald-500" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                            <span>${step}</span>
+                        </li>
+                    `).join('');
+                    openModal('stage-detail-modal');
+                }
+            };
+        }
+
+        // --- Initialization ---
+
+        function init() {
+            // Set up main navigation listeners
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    activeTab = e.target.dataset.tab;
+                    recommendedPlan = null; // Clear recommendation on tab change
+                    renderContent();
+                });
+            });
+
+            // Set up modal listeners
+            const signupForm = document.getElementById('signup-form');
+            if (signupForm) {
+                signupForm.addEventListener('submit', handleSignupFormSubmission);
+            }
+            
+            // Set up new call modal listener
+            const bookCallForm = document.getElementById('book-call-form');
+            if (bookCallForm) {
+                bookCallForm.addEventListener('submit', handleBookCallSubmission);
+            }
+
+            // Initial render
+            renderContent();
+        }
+
+        window.onload = init;
+    </script>
+
+</body>
+</html>
